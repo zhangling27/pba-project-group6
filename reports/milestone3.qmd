@@ -53,7 +53,7 @@ date. The analysis is descriptive and associational, not causal.
 
 ## Seller handoff timing
 
-![Distribution of seller handoff timing relative to the shipping deadline.](figures/figure1_seller_delay_distribution.png){#fig-seller-delay width=80%}
+![Distribution of seller handoff timing relative to the shipping deadline.](../outputs/milestone3/figure1_seller_delay_distribution.png){#fig-seller-delay width=80%}
 
 @fig-seller-delay shows that seller handoffs are concentrated before the
 shipping deadline. The median order was handed off
@@ -64,7 +64,7 @@ delivery performance.
 
 ## Final delivery performance by seller status
 
-![Final late-delivery rate for seller-on-time and seller-late orders.](figures/figure2_final_late_by_seller_status.png){#fig-final-late width=88%}
+![Final late-delivery rate for seller-on-time and seller-late orders.](../outputs/milestone3/figure2_final_late_by_seller_status.png){#fig-final-late width=88%}
 
 @fig-final-late shows a clear descriptive difference in final delivery
 performance. The observed final late-delivery rate was

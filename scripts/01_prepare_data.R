@@ -91,8 +91,9 @@ if (!all(
 }
 
 dir.create("data/processed", recursive = TRUE, showWarnings = FALSE)
+dir.create("outputs/data-prep", recursive = TRUE, showWarnings = FALSE)
 write_csv(analysis_data, "data/processed/olist_delivery_analysis.csv")
-write_csv(sample_flow, "data/processed/sample_flow.csv")
+write_csv(sample_flow, "outputs/data-prep/sample_flow.csv")
 
 print(sample_flow)
 cat("\nProcessed data written to data/processed/olist_delivery_analysis.csv\n")

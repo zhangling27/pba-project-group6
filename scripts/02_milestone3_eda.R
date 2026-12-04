@@ -121,10 +121,11 @@ figure_2 <- ggplot(
     panel.grid.minor = element_blank()
   )
 
-dir.create("figures", recursive = TRUE, showWarnings = FALSE)
+output_dir <- "outputs/milestone3"
+dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 ggsave(
-  "figures/figure1_seller_delay_distribution.png",
+  file.path(output_dir, "figure1_seller_delay_distribution.png"),
   figure_1,
   width = 8,
   height = 4.8,
@@ -132,16 +133,16 @@ ggsave(
 )
 
 ggsave(
-  "figures/figure2_final_late_by_seller_status.png",
+  file.path(output_dir, "figure2_final_late_by_seller_status.png"),
   figure_2,
   width = 8,
   height = 4.8,
   dpi = 300
 )
 
-write_csv(overall_summary, "data/processed/milestone3_overall_summary.csv")
-write_csv(summary_by_seller, "data/processed/milestone3_by_seller_status.csv")
+write_csv(overall_summary, file.path(output_dir, "milestone3_overall_summary.csv"))
+write_csv(summary_by_seller, file.path(output_dir, "milestone3_by_seller_status.csv"))
 
 print(overall_summary)
 print(summary_by_seller)
-cat("\nMilestone 3 figures written to figures/.\n")
+cat("\nMilestone 3 figures written to outputs/milestone3/.\n")

@@ -1,0 +1,7 @@
+project:
+  type: default
+  execute-dir: project
+  output-dir: outputs/quarto
+  render:
+    - reports/milestone3.qmd
+    - reports/milestone4.qmd

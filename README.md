@@ -15,38 +15,48 @@ causal.
 
 ## Data
 
-Download the nine CSV files from the
+To rebuild the analysis dataset, download the CSV files from the
 [Olist Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 and place them in `data/raw/`. Raw CSV files are intentionally excluded from
 Git. See `data/raw/README.md` for the required file names.
 
-The Milestone 3 analysis uses:
+Data preparation uses:
 
 - `olist_orders_dataset.csv`
 - `olist_order_items_dataset.csv`
 
-## Reproduce Milestone 3
+## Reproduce the reports
 
-Run these commands from the repository root:
+Use R with the `tidyverse`, `knitr`, and `rmarkdown` packages, plus Quarto
+with a LaTeX distribution. Run commands from the repository root. The
+checked-in analysis CSV is sufficient for both reports:
 
 ```bash
-Rscript scripts/01_prepare_data.R
-Rscript scripts/02_milestone3_eda.R
-quarto render milestone3.qmd --output-dir output/pdf
+quarto render reports/milestone3.qmd --output-dir outputs/milestone3
+quarto render reports/milestone4.qmd --output-dir outputs/milestone4
 ```
 
-The first script creates the one-row-per-order processed dataset. The second
-script creates the descriptive summaries and figures. The Quarto file produces
-the submission PDF.
+The rendered PDFs are in `outputs/milestone3/reports/milestone3.pdf`
+and `outputs/milestone4/reports/milestone4.pdf`.
 
-## Project Structure
+Run `Rscript scripts/02_milestone3_eda.R` for just the figures and summaries,
+or `Rscript scripts/03_milestone4_analysis.R` to regenerate
+`outputs/milestone4/milestone4_estimates.csv` with the estimate and interval.
+With the raw data available, `Rscript scripts/01_prepare_data.R` rebuilds the
+processed CSV and writes the sample counts to `outputs/data-prep/`.
+
+## Project structure
 
 ```text
-data/raw/                 Local source CSV files (ignored by Git)
-data/processed/           Reproducible analysis data and codebook
-scripts/01_prepare_data.R Sample construction and variable definitions
-scripts/02_milestone3_eda.R Descriptive summaries and figures
-figures/                  Milestone 3 figures
-output/pdf/               Rendered submission PDF
-milestone3.qmd            Milestone 3 report source
+data/raw/        Local Olist CSVs and download instructions
+data/processed/  Shared analysis CSV and codebook
+scripts/         Data preparation, EDA, and regression
+reports/         Editable Quarto reports
+outputs/         Regenerated summaries, figures, and PDFs (ignored by Git)
+submissions/     Preserved submission PDFs
 ```
+
+The analysis uses descriptive plots, grouped summaries, simple linear
+regression, and an order-level bootstrap interval. The
+[codebook](data/processed/codebook.md) defines the sample and the Version B
+calendar-date outcome.

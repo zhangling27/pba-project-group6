@@ -12,8 +12,8 @@
 # Temporary PDF render checks.
 /tmp/
 
-# Quarto copies figure assets beside rendered PDFs; source figures live in /figures.
-/output/pdf/figures/
+# Generated analysis and report artifacts.
+/outputs/
+**/*.quarto_ipynb
 
 /.quarto/
-**/*.quarto_ipynb

@@ -1,0 +1,53 @@
+---
+title: "Seller Handoff Delays and Final Delivery Performance"
+subtitle: "PBA Final Project - Milestone 4"
+author:
+  - "Zhang Jia Ling"
+  - "Tneoh Song Xian"
+  - "Wu Yi Cing"
+format:
+  pdf:
+    geometry: margin=0.95in
+    fontsize: 11pt
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+source("scripts/03_milestone4_analysis.R")
+```
+
+We estimate how seller handoff timing relative to the shipping deadline is
+associated with customer delivery timing relative to the estimated delivery
+date in the Olist Brazilian E-Commerce Public Dataset.
+
+```{r}
+#| label: tbl-headline
+#| tbl-cap: "Simple linear regression of final delivery delay (calendar days)"
+knitr::kable(milestone4_estimates, align = c("l", "r", "r"))
+```
+
+*Note.* One row represents one delivered single-item Olist order with complete
+dates. The model uses `r format(n_orders, big.mark = ",")` orders.
+The 95% percentile interval uses `r format(n_bootstrap, big.mark = ",")`
+bootstrap resamples of orders with replacement.
+
+## Interpretation
+
+For each additional 24 hours in seller handoff timing relative to the shipping
+deadline, the fitted model estimates customer delivery
+`r sprintf("%.2f", seller_delay_slope)` calendar days later relative to the
+estimated delivery date, on average. Actual and estimated delivery are compared
+by calendar date, so delivery on the estimated day has a final delay of zero.
+This is an association in the observed orders.
+
+The result is interesting because the pattern from Milestone 3 appears in the
+number of days as well as in the on-time versus late classification. Still,
+handoff timing alone accounts for about
+`r sprintf("%.0f", 100 * model_r_squared)`% of the variation in final delivery
+delay in this sample. Next, we plan to compare late-delivery rates across
+handoff-delay bands and examine whether the pattern differs between orders
+shipped within the same state and those shipped across states.
