@@ -5,3 +5,4 @@ project:
   render:
     - reports/milestone3.qmd
     - reports/milestone4.qmd
+    - reports/final-report.qmd
