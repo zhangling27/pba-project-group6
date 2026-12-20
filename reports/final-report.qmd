@@ -515,6 +515,14 @@ arrived earlier relative to their own estimated dates on average. Tracking both
 measures can help a marketplace distinguish long transit times from missed
 delivery estimates.
 
+Heavier items may require extra handling. The adjusted model estimates
+0.064 calendar days later delivery relative to the estimate per additional
+kilogram. Adding weight, freight, and category raises adjusted $R^2$ from
+0.261 to 0.262. If heavier items receive later delivery estimates, they
+could take longer to arrive while performing similarly relative to those
+estimates. Whether Olist accounts for weight when setting delivery estimates
+remains an open question.
+
 The subgroup analysis describes how often orders missed the estimated date
 under different combinations of seller delay and planned window length. The
 estimated date is part of both the planned-window measure and the threshold
