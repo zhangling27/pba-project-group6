@@ -546,8 +546,9 @@ and account for repeated orders from the same seller in inference.
 
 # Conclusion
 
-Later seller handoff was associated with later customer delivery relative
-to the estimated date. Among seller-late orders, short planned windows were
+Among 86,834 delivered single-item Olist orders, each additional 24 hours of
+seller handoff delay was associated with delivery about 0.90 calendar days
+later relative to the estimated date. Among seller-late orders, short planned windows were
 associated with higher final late-delivery rates within each handoff-delay
 band. We found little evidence that the linear association differed between
 same-state and cross-state orders.
