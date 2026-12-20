@@ -50,19 +50,18 @@ time before the estimated date.
 
 # Literature Review
 
-Cui et al. (2023) studied an online retailer that changed its displayed
-delivery estimates while keeping physical delivery speed unchanged. Faster
-estimates increased sales and profits, but returns increased and customer
-retention declined. Deshpande and Pendem (2022) found that Tmall customers with
-priority delivery tended to give lower logistics ratings when delivery took
-longer than expected. These findings motivate evaluating delivery relative to
-the estimated date as well as measuring the timing of fulfillment.
+Cui et al. (2023) found that faster displayed delivery estimates increased
+sales, profits, and returns and reduced customer retention, with physical
+delivery speed held constant. Deshpande and Pendem (2022) found that Tmall
+customers using priority delivery tended to give lower logistics ratings when
+delivery took longer than expected.
 
-Our study examines an earlier stage in the fulfillment process. We compare
-the seller's handoff with a separate shipping deadline and relate that delay
-to customer delivery relative to the estimated date. This distinction lets
-us describe how the relationship varies by geography and by the time between
-the two deadlines in the Olist data.
+Using the same Olist data, Henley (n.d.) compares fulfillment stages and uses
+the earliest item deadline to assess each order's handoff. We focus on delivered
+single-item orders and estimate how final delivery delay varies with the
+amount of handoff delay. We also compare late-delivery rates across planned
+windows within delay bands and estimate separate slopes for same-state and
+cross-state orders.
 
 # Data Description and Construction
 
@@ -83,11 +82,12 @@ Purchase dates in the analytical sample range from
 
 Table: Construction of the analytical sample. {#tbl-sample}
 
-Seller delay is actual carrier handoff minus the seller's shipping deadline,
-in 24-hour days. Final delivery delay is the actual delivery date minus the
-estimated delivery date, in calendar days. Under the Version B definition,
-delivery on the estimated date is on time. The estimated dates are stored
-at midnight, and the source description gives no separate time-of-day cutoff.
+Seller handoff delay is the actual carrier handoff time minus the seller's
+shipping deadline, measured in 24-hour days. Final delivery delay is the
+actual delivery date minus the estimated delivery date, measured in calendar
+days. All estimated delivery timestamps are recorded at midnight (00:00),
+and the dataset does not specify a time-of-day cutoff. We therefore
+classify deliveries on the estimated date as on time.
 Cross-state orders have different seller and customer state codes. Purchase
 month is defined from the order purchase date as a year-month category.
 
@@ -108,21 +108,21 @@ Same-day windows were retained, leaving 86,752 orders.
 
 In @fig-order-timeline, the seller hands the order to the carrier three
 24-hour days after the September 1 shipping deadline. The customer receives
-it on September 11, the estimated delivery date. Version B therefore gives a
-final delay of zero calendar days. The timestamp comparison in Version A
-would mark the same order late because 15:00 is after the recorded midnight.
+it on September 11, the estimated delivery date, so the final delivery
+delay is zero calendar days and the order is on time. Comparing the recorded
+timestamps directly would classify it as late because 15:00 is after midnight.
 
 | Measure | Calculation for the illustrative order | Result |
 |:--|:--|:--|
 | Seller handoff delay | September 4, 18:00 minus September 1, 18:00 | +3 days |
 | Planned delivery window | September 11 minus September 1 | 10 calendar days |
-| Final delivery delay (Version B) | September 11 minus September 11 | 0 calendar days |
-| Final late (Version A) | September 11, 15:00 after September 11, 00:00 | Yes |
+| Final delivery delay | September 11 minus September 11 | 0 calendar days |
+| Late by direct timestamp comparison? | September 11, 15:00 after September 11, 00:00 | Yes |
 
 Table: Order-level definitions illustrated with one hypothetical order. {#tbl-timeline}
 
-The observed Olist sample includes 6,087 such seller-late but final-on-time
-orders under Version B, out of 7,706 seller-late orders (79.0%). The outcome
+Of the 7,706 orders handed off late, 6,087 (79.0%) still arrived on or
+before the estimated date. The outcome
 flags record whether two deadlines were met. They do not show which actions,
 if any, allowed the customer delivery to meet its estimated date.
 
@@ -148,8 +148,8 @@ knitr::kable(
 
 The median seller handoff was 3.25 days before the seller deadline, while the
 median customer delivery was 12 calendar days before the estimated date.
-The bands to the right of zero show that late outcomes still occurred for
-both measures. The Pearson correlation was
+In @fig-distributions, the bands to the right of zero show that late outcomes
+still occurred for both measures. The Pearson correlation was
 `r sprintf("%.3f", delay_correlation)`, consistent with a positive linear
 association and substantial variation beyond seller timing.
 
@@ -157,7 +157,7 @@ association and substantial variation beyond seller timing.
 
 ## Mean delivery delay by seller handoff band
 
-![Binned means of the Version B continuous outcome. Each point is located at the mean handoff delay of its band, and connecting lines guide the eye.](../outputs/final/seller_delay_binned_means.png){#fig-binned-means}
+![Mean final delivery delay by seller handoff band. Each point is located at the mean handoff delay of its band, and connecting lines guide the eye.](../outputs/final/seller_delay_binned_means.png){#fig-binned-means}
 
 ```{r}
 #| label: tbl-binned-means
@@ -170,8 +170,8 @@ knitr::kable(seller_binned_means |>
   align = c("l", "r", "r", "r"))
 ```
 
-The mean final delay rose across the nine handoff bands. Orders handed off
-more than three and up to seven days late still arrived 5.38 calendar days
+In @fig-binned-means, the mean final delay rose across the nine handoff bands.
+Orders handed off more than three and up to seven days late still arrived 5.38 calendar days
 ahead of the estimate on average. In the group handed off more than seven
 days late, the mean was 3.30 days after the estimate. These are group
 averages with unequal sample sizes. Adjacent points show uneven changes,
@@ -195,9 +195,11 @@ the events behind peaks in either series.
 ## Seller delay and state comparison
 
 In the full sample, 5.6% of seller-on-time orders and 21.0% of seller-late
-orders arrived after their estimated delivery date. We compare seller and
-customer states to see whether the observed pattern differs across these
-geographic groups.
+orders arrived after their estimated delivery date. Cross-state shipments
+may travel farther and take longer after handoff, although state codes do
+not measure distance. Estimated delivery dates may also allow different
+amounts of time for delivery. We therefore compare final late-delivery
+rates for same-state and cross-state orders within each handoff-delay band.
 
 ![Final late-delivery rates by seller handoff delay and seller/customer state.](../outputs/final/delay_by_state.png){#fig-state width=100%}
 
@@ -207,12 +209,17 @@ is on time (7.0% versus 3.0%), while within the longest delay band the
 same-state rate is higher (43.2% versus 38.3%).
 
 The groups each contain 31,106 same-state or 55,728 cross-state orders in
-total. Within each delay band, the rates compare orders using the same
-Version B outcome definition.
+total. Within each delay band, late-delivery rates use the same
+calendar-date criterion.
 
 {{< pagebreak >}}
 
 ## Final late delivery by planned delivery window
+
+A shorter planned window leaves less time before the estimated delivery
+date after a handoff of a given delay. We therefore expect higher
+late-delivery rates in shorter windows among orders with a similar
+handoff delay and compare window groups within each handoff-delay band.
 
 ![Final late-delivery rates by seller handoff delay and planned delivery window.](../outputs/final/delay_by_window.png){#fig-delivery-window}
 
@@ -246,7 +253,7 @@ retains the upper tails and uses kilograms and units of 10 BRL.
 
 ## Late delivery by product and freight group
 
-![Unadjusted Version B late-delivery rates. Each label gives the rate and available orders in the group.](../outputs/final/product_freight_late_rates.png){#fig-product-rates}
+![Unadjusted final late-delivery rates. Each label gives the rate and available orders in the group.](../outputs/final/product_freight_late_rates.png){#fig-product-rates}
 
 The observed late rate rose from 6.6% for orders weighing at most 0.5 kg to
 7.8% for orders above 2 kg. The raw freight gradient was larger, from 4.7% for
@@ -262,8 +269,10 @@ category groups, with health and beauty as the reference.
 
 ## Model specifications
 
-The main model is a simple regression on seller handoff delay for all
-86,834 orders. We repeat it on the `r format(nrow(complete_orders), big.mark = ",")`
+We use a simple linear regression as the main model because its slope directly
+summarizes how final delivery delay relative to the estimate varies with
+each additional day of seller handoff delay. The model uses all 86,834
+orders. We repeat it on the `r format(nrow(complete_orders), big.mark = ",")`
 orders with valid weight, freight, and category, then add state and purchase
 month, and finally add the three product and freight factors. The last three
 models use exactly the same orders, separating the change in sample from
@@ -301,7 +310,7 @@ under the null.
 
 We refit the same simple regression using only orders within the first and
 99th percentiles of seller handoff delay, including observations on the
-cutoffs. Both fits use the Version B calendar-day outcome.
+cutoffs. Both fits use final delivery delay in calendar days.
 
 {{< pagebreak >}}
 
@@ -427,14 +436,18 @@ residuals rather than confidence intervals.
 
 ## Sensitivity to the final-late definition
 
-Version A compares the original timestamps. Version B compares the
-calendar dates and remains the main definition. On the same 86,834 orders,
-Version A flags `r format(definition_overall$n_late_a, big.mark = ",")`
-late deliveries (`r scales::percent(definition_overall$n_late_a / definition_overall$n_orders, accuracy = 0.01)`),
-while Version B flags `r format(definition_overall$n_late_b, big.mark = ",")`
+To assess sensitivity to the definition of late delivery, we compare our
+main **calendar-date-based definition** with an alternative **timestamp-based
+definition**. The latter compares the recorded timestamps and counts
+deliveries after midnight on the estimated date as late. In the same sample
+of 86,834 orders, the timestamp-based definition flags
+`r format(definition_overall$n_late_a, big.mark = ",")` late deliveries
+(`r scales::percent(definition_overall$n_late_a / definition_overall$n_orders, accuracy = 0.01)`).
+The calendar-date-based definition flags
+`r format(definition_overall$n_late_b, big.mark = ",")`
 (`r scales::percent(definition_overall$n_late_b / definition_overall$n_orders, accuracy = 0.01)`).
 All `r format(definition_overall$reclassified, big.mark = ",")` orders
-classified differently were delivered on the estimated date.
+classified differently arrived on the estimated date.
 
 ```{r}
 #| label: tbl-definition-delay
@@ -442,8 +455,8 @@ classified differently were delivered on the estimated date.
 #| echo: false
 knitr::kable(definition_by_delay |>
   transmute(`Seller handoff` = delay_band, Orders = format(n_orders, big.mark = ",", trim = TRUE),
-            `Version A` = scales::percent(rate_a, accuracy = 0.1),
-            `Version B` = scales::percent(rate_b, accuracy = 0.1)),
+            `Timestamp-based definition` = scales::percent(rate_a, accuracy = 0.1),
+            `Calendar-date-based definition` = scales::percent(rate_b, accuracy = 0.1)),
   align = c("l", "r", "r", "r"))
 ```
 
@@ -454,18 +467,18 @@ knitr::kable(definition_by_delay |>
 knitr::kable(definition_by_window |>
   filter(delay_band == ">3 days") |>
   transmute(Window = window_band, Orders = format(n_orders, big.mark = ",", trim = TRUE),
-            `Version A` = scales::percent(rate_a, accuracy = 0.1),
-            `Version B` = scales::percent(rate_b, accuracy = 0.1)),
+            `Timestamp-based definition` = scales::percent(rate_a, accuracy = 0.1),
+            `Calendar-date-based definition` = scales::percent(rate_b, accuracy = 0.1)),
   align = c("l", "r", "r", "r"))
 ```
 
-The rate increases with handoff-delay severity under both definitions.
-Among late handoffs in each delay band, shorter planned windows also have
-higher rates under both definitions. For handoffs more than three days
-late, rates under Version A range from 66.3% in the shortest window to
-26.3% in the longest. Under Version B the range is 58.9% to 23.7%.
-The direction of the subgroup comparisons is consistent, while the levels
-depend on how we classify delivery on the estimated date.
+Under both definitions, late-delivery rates rise with handoff delay.
+Among late handoffs, shorter planned windows have higher rates within
+each delay band. For handoffs more than three days late, rates fall from
+66.3% in the shortest window to 26.3% in the longest under the
+timestamp-based definition, and from 58.9% to 23.7% under the
+calendar-date-based definition. The choice of definition changes the
+rates but preserves the direction of the subgroup comparisons.
 
 {{< pagebreak >}}
 
@@ -492,6 +505,15 @@ calendar days per additional day of seller delay. The positive association
 was similar after removing these two tails.
 
 # Discussion and Limitations
+
+Cui et al. (2023) and Deshpande and Pendem (2022) highlight the role of delivery
+expectations in customer behavior and ratings. Our findings illustrate why
+elapsed delivery time and performance relative to the estimate are both worth
+tracking. Among on-time handoffs, cross-state orders had longer median transit
+times than same-state orders. In the fully adjusted model, cross-state orders
+arrived earlier relative to their own estimated dates on average. Tracking both
+measures can help a marketplace distinguish long transit times from missed
+delivery estimates.
 
 The subgroup analysis describes how often orders missed the estimated date
 under different combinations of seller delay and planned window length. The
@@ -528,6 +550,7 @@ same-state and cross-state orders.
 
 - Cui, R., Lu, Z., Sun, T., & Golden, J. M. (2023). [Sooner or Later? Promising Delivery Speed in Online Retail](https://doi.org/10.1287/msom.2021.0174). *Manufacturing & Service Operations Management, 26*(1), 233–251.
 - Deshpande, V., & Pendem, P. K. (2022). [Logistics Performance, Ratings, and Its Impact on Customer Purchasing Behavior and Sales in E-Commerce Platforms](https://doi.org/10.1287/msom.2021.1045). *Manufacturing & Service Operations Management, 25*(3), 827–845.
+- Henley, Z. (n.d.). [*Orders stuck*](https://zacharybhenley.com/dashboard/orders-stuck/) [Public data analysis].
 - Olist. (n.d.). [*Brazilian E-Commerce Public Dataset by Olist*](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) [Data set]. Kaggle.
 - PBA Group 6. [Analysis code and reproducibility instructions](https://github.com/zhangling27/pba-project-group6).
 - Yoo, J. (2026a). [*Hypothesis testing*](https://j1yoo.github.io/teaching/pba/#schedule) [Week 14 lecture materials]. Programming for Business Analytics, National Tsing Hua University.
